@@ -1,0 +1,64 @@
+name: firecrawl_new
+
+services:
+  playwright-service:
+    image: firecrawl-playwright-service-1:v.1
+    networks:
+      - backend
+  api:
+    image: firecrawl-api-1:v.1
+    depends_on:
+      redis:
+        condition: service_started
+      playwright-service:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - backend 
+  redis:
+    image: firecrawl-redis-1:v.1
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+        compress: "true"
+    networks:
+      - backend 
+
+  rabbitmq:
+    image: firecrawl-rabbitmq-1:v.1
+    networks:
+      - backend
+    command: rabbitmq-server
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+        compress: "true"
+
+  nuq-postgres:
+    image: firecrawl-nuq-postgres:v.1
+    volumes:
+    - ./apps/nuq-postgres/add_scrapper_table.sql:/docker-entrypoint-initdb.d/add_scrapper_table.sql
+    networks:
+      - backend
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
+
+
+networks:
+  backend:
+    driver: bridge

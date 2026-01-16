@@ -1,0 +1,146 @@
+source:
+  huggingface:
+    name: huggingface
+    host: huggingface.co
+    directory_urls:
+    - https://huggingface.co/blog?community_sort=recent
+    icon: 🤗
+    config:
+      stop_urls:
+      - https://huggingface.co/blog
+      - https://huggingface.co/blog/community?sort=recent
+      - https://huggingface.co/blog/community
+      - https://huggingface.co/blog/community?p=
+      excluded:
+      - community?p=
+      - '#'
+      - jobs
+      - legal
+      included:
+      - blog
+  openai:
+    name: openai
+    host: openai.com
+    directory_urls:
+    - https://openai.com/ru-RU/news/
+    - https://openai.com/news/research/
+    icon: 🚀
+    config:
+      stop_urls:
+      - https://openai.com/ru-RU/news/research/
+      excluded:
+      - product-releases
+      - '#'
+      - jobs
+      - legal
+      included:
+      - research
+      - index
+      - news
+      patterns: []
+  deeplearning:
+    name: deeplearning
+    directory_urls:
+    - https://www.deeplearning.ai/the-batch/
+    icon: 📚
+    config:
+  anthropic:
+    name: anthropic
+    host: www.anthropic.com
+    directory_urls:
+    - https://www.anthropic.com/research
+    icon: 🔬
+    config:
+      excluded:
+      - press-kit
+      - '#'
+      - jobs
+      - legal
+      included:
+      - research
+      - news
+      patterns: []
+  deepmind:
+    name: deepmind
+    host: deepmind.google
+    directory_urls:
+    - https://deepmind.google/blog/
+    icon: 🔬
+    config:
+      excluded:
+      - page
+      - '#'
+      - jobs
+      - legal
+      included:
+      - blog
+      patterns: []
+  habr:
+    name: habr
+    host: habr.com
+    directory_urls:
+    - https://habr.com/ru/hubs/machine_learning/posts
+    - https://habr.com/ru/hubs/machine_learning/news
+    - https://habr.com/ru/hubs/machine_learning/articles
+    - https://habr.com/ru/hubs/artificial_intelligence/posts
+    - https://habr.com/ru/hubs/artificial_intelligence/news
+    - https://habr.com/ru/hubs/artificial_intelligence/articles
+    - https://habr.com/ru/hubs/natural_language_processing/posts
+    - https://habr.com/ru/hubs/natural_language_processing/news
+    - https://habr.com/ru/hubs/natural_language_processing/articles
+    - https://habr.com/ru/hubs/futurenow/posts
+    - https://habr.com/ru/hubs/futurenow/news
+    - https://habr.com/ru/hubs/futurenow/articles
+    - https://habr.com/ru/search/?q=[ai]&target_type=posts&order=date
+    - https://habr.com/ru/search/?q=[ии]&target_type=posts&order=date
+    - https://habr.com/ru/search/?q=[нейросеть]&target_type=posts&order=date
+    - https://habr.com/ru/search/?q=[искусственный интеллект]&target_type=posts&order=date
+    - https://habr.com/ru/search/?q=[llm]&target_type=posts&order=date
+    - https://habr.com/ru/search/?q=[rag]&target_type=posts&order=date
+    icon: 🔬
+    config:
+      hubs:
+      - machine_learning
+      - artificial_intelligence
+      - natural_language_processing
+      - futurenow
+      excluded:
+      - comments
+      included:
+      - news
+      positive_patterns:
+      - https://habr.com/[^\s<>\"\']*/news/\d{5,7}
+      categories:
+      - posts
+      - news
+      - articles
+firecrawl:
+  api: "http://host.docker.internal:3002/v2/"
+  # api: "http://localhost:3002/v2/"
+  api-key: "zheka77111"
+  scraper_config:
+    - data_scrape:
+      max_age: 0
+      parsers: []
+      proxy: null
+      fast_mode: true
+      timeout: 8000
+      block_ads: true
+      only_main_content: true
+      formats:
+        - html
+      store_in_cache: true
+    - links_scrape:
+      max_age: 0
+      parsers: []
+      proxy: null
+      fast_mode: true
+      timeout: 8000
+      block_ads: true
+      only_main_content: true
+      formats:
+        - links
+      store_in_cache: true
+gigachat-key: "ODE4ZmY5M2ItN2Y2NC00ODIxLTkzZjMtMGY4MjIwOGNiYmYwOjg5ZWQwMTk5LWNjZDUtNGI2Ni1hODMyLTBhMzRiYjkzNTgyMg=="
+DATABASE_URL: "postgresql+asyncpg://postgres:postgres@host.docker.internal:5432/postgres"
+# DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres"

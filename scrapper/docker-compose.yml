@@ -1,0 +1,10 @@
+version: '3.8'
+services:
+  scraper:
+    build: .
+    restart: always
+    env_file: .env
+    environment:
+      - TZ=Europe/Moscow
+      # /app/.venv/bin/python app.py
+
