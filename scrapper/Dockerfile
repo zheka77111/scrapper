@@ -27,5 +27,5 @@ COPY .env app.py database_handler.py models.py utils.py logger.py providers.py s
 
 # ✅ Crontab с логами в stdout/stderr (видно в docker logs)
 RUN echo "44 15 * * * cd /app && /app/.venv/bin/python app.py > /proc/1/fd/1 2>/proc/1/fd/2" | crontab -
-
+RUN echo "00 08 * * * cd /app && /app/.venv/bin/python app.py > /proc/1/fd/1 2>/proc/1/fd/2" | crontab -
 CMD cron -f

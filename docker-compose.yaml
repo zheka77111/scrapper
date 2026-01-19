@@ -147,6 +147,7 @@ services:
   
   nuq-postgres:
     build: apps/nuq-postgres
+    # image: postgres:17
     ports:
      - 5432:5432
     environment:
@@ -154,7 +155,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
     volumes:
-      - ./postgres_data:/var/lib/postgresql
+      - ./postgres_data:/var/lib/postgresql/data
     networks:
       - backend
     logging:
@@ -169,8 +170,11 @@ services:
     restart: always
     environment:
       - TZ=Europe/Moscow
-      - LIMIT_SOURCES=3
+      - LIMIT_SOURCES=50
+      # - config_file=source_config.yaml
       # /app/.venv/bin/python app.py
+    volumes:
+    - ./scrapper/source_config.yaml:/app/source_config.yaml
     depends_on:
       - api
 
@@ -180,3 +184,4 @@ networks:
 
 volumes:
   postgres_data:
+  # scrapper:

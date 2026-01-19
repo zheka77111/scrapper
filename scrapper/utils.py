@@ -205,21 +205,20 @@ def fetch_urls_from_directory_url(source: str) -> list[str]:
         raise ValueError()
     result = []
     urls = config["source"][source]["directory_urls"]
+    headers = config['source'][source]['config'].get("headers", {})
+    kwargs = config['source'][source]['config'].get("scraper_config", {})
+    kwargs['formats'] = ['links']
+    kwargs['headers'] = headers
+    logger.debug(f"параметры: {kwargs}")
     # logger.debug(f"{urls = }")
     if not isinstance(urls, list):
         urls = [urls]
     for url in urls:
+        
         result.append(
             firecrawl.scrape(
                 url=url,
-                #  max_age=0,
-                parsers=[],
-                proxy=None,
-                fast_mode=False,
-                timeout=8000,
-                block_ads=True,
-                only_main_content=True,
-                formats=["links"],
+                **kwargs,
             )
         )
     return get_flat_list([job.links for job in result])
@@ -248,30 +247,33 @@ async def filter_loaded_in_db_urls(
     logger.debug(
         f"Отфильтровано загруженных документов: {len(urls) - len(new_urls)}"
     )
-    logger.debug(f"Найдено новых документов: {len(new_urls)}")
+    logger.info(f"Найдено новых документов: {len(new_urls)}")
     return list(set(new_urls))
 
 
-def fetch_data_from_filtered_urls(urls: list[str]) -> list[Document]:
-    # if source not in SOURCES:
-    #     logger.error(f"Источник {source} отсутствует в списке источников на парсинг.")
-    #     return None
-    result = []
-    for url in urls:
-        result.append(
-            firecrawl.scrape(
-                url=url,
-                max_age=0,
-                parsers=[],
-                proxy=None,
-                fast_mode=False,
-                timeout=8000,
-                block_ads=True,
-                only_main_content=True,
-                formats=["html"],
-                store_in_cache=True,
-            )
+def fetch_data_from_filtered_urls(urls: list[str],
+                                  source: str) -> list[Document]:
+    if source not in SOURCES:
+        logger.error(
+            f"Источник {source} отсутствует в списке источников на парсинг."
         )
+        raise ValueError(f"Источник {source} отсутствует в списке источников на парсинг.")
+    result = []
+    if not isinstance(urls, list):
+        raise ValueError(f"Источник {source} не правильный список ссылок {urls}")
+    for url in urls:
+        headers = config['source'][source]['config'].get("headers", {})
+        kwargs = config['source'][source]['config'].get("scraper_config", {})
+        kwargs['formats'] = ['html']
+        kwargs['headers'] = headers
+        logger.debug(f"параметры: {kwargs}")
+        
+        temp = firecrawl.scrape(
+                url=url,
+                **kwargs
+            )
+        logger.debug(f"temp {temp}")
+        result.append(temp)
     return result
 
 

@@ -1,4 +1,5 @@
 source:
+# hello
   huggingface:
     name: huggingface
     host: huggingface.co
@@ -9,6 +10,7 @@ source:
       stop_urls:
       - https://huggingface.co/blog
       - https://huggingface.co/blog/community?sort=recent
+      - https://huggingface.co/blog?community_sort=recent
       - https://huggingface.co/blog/community
       - https://huggingface.co/blog/community?p=
       excluded:
@@ -16,8 +18,26 @@ source:
       - '#'
       - jobs
       - legal
+      - blog?
       included:
       - blog
+      scraper_config:
+          max_age: 0
+          parsers: []
+          proxy: null
+          fast_mode: true
+          timeout: 8000
+          block_ads: False
+          only_main_content: False
+          formats:
+            - html
+            - links
+          store_in_cache: true
+      headers:
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36"
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+        "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"
+        "Accept-Encoding": "gzip, deflate, br"
   openai:
     name: openai
     host: openai.com
@@ -38,6 +58,23 @@ source:
       - index
       - news
       patterns: []
+      scraper_config:
+          max_age: 0
+          parsers: []
+          proxy: null
+          fast_mode: false
+          timeout: 8000
+          block_ads: False
+          only_main_content: False
+          formats:
+            - html
+            - links
+          store_in_cache: true
+      headers:
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36"
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+        "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"
+        "Accept-Encoding": "gzip, deflate, br"
   deeplearning:
     name: deeplearning
     directory_urls:
@@ -51,6 +88,9 @@ source:
     - https://www.anthropic.com/research
     icon: 🔬
     config:
+      stop_urls:
+      - https://www.anthropic.com/news
+      - https://www.anthropic.com/research
       excluded:
       - press-kit
       - '#'
@@ -60,6 +100,23 @@ source:
       - research
       - news
       patterns: []
+      scraper_config:
+        max_age: 0
+        parsers: []
+        proxy: null
+        fast_mode: false
+        timeout: 8000
+        block_ads: False
+        only_main_content: False
+        formats:
+          - html
+          - links
+        store_in_cache: true
+      headers:
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36"
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+        "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"
+        "Accept-Encoding": "gzip, deflate, br"
   deepmind:
     name: deepmind
     host: deepmind.google
@@ -67,6 +124,8 @@ source:
     - https://deepmind.google/blog/
     icon: 🔬
     config:
+      stop_urls:
+      - https://deepmind.google/blog/
       excluded:
       - page
       - '#'
@@ -75,6 +134,23 @@ source:
       included:
       - blog
       patterns: []
+      scraper_config:
+        max_age: 0
+        parsers: []
+        proxy: null
+        fast_mode: true
+        timeout: 8000
+        block_ads: False
+        only_main_content: False
+        formats:
+          - html
+          - links
+        store_in_cache: true
+      headers:
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36"
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+        "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"
+        "Accept-Encoding": "gzip, deflate, br"
   habr:
     name: habr
     host: habr.com
@@ -114,33 +190,30 @@ source:
       - posts
       - news
       - articles
+      scraper_config:
+        max_age: 0
+        parsers: []
+        proxy: null
+        fast_mode: True
+        timeout: 8000
+        block_ads: False
+        only_main_content: False
+        formats:
+          - html
+          - links
+        store_in_cache: True
+      headers:
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36"
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+        "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"
+        "Accept-Encoding": "gzip, deflate, br"
+        "Referer": "https://habr.com/ru/feed/"
+
 firecrawl:
   api: "http://host.docker.internal:3002/v2/"
   # api: "http://localhost:3002/v2/"
   api-key: "zheka77111"
-  scraper_config:
-    - data_scrape:
-      max_age: 0
-      parsers: []
-      proxy: null
-      fast_mode: true
-      timeout: 8000
-      block_ads: true
-      only_main_content: true
-      formats:
-        - html
-      store_in_cache: true
-    - links_scrape:
-      max_age: 0
-      parsers: []
-      proxy: null
-      fast_mode: true
-      timeout: 8000
-      block_ads: true
-      only_main_content: true
-      formats:
-        - links
-      store_in_cache: true
 gigachat-key: "ODE4ZmY5M2ItN2Y2NC00ODIxLTkzZjMtMGY4MjIwOGNiYmYwOjg5ZWQwMTk5LWNjZDUtNGI2Ni1hODMyLTBhMzRiYjkzNTgyMg=="
 DATABASE_URL: "postgresql+asyncpg://postgres:postgres@host.docker.internal:5432/postgres"
 # DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres"
+logger_level: "INFO"

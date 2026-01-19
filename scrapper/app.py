@@ -21,11 +21,11 @@ from utils import (
     get_all_ExtractedData_and_save_to_db,
 )
 
-# @retry(
-#     stop=stop_after_attempt(5),
-#     wait=wait_fixed(15),
-#     retry=retry_if_exception_type(FirecrawlError)
-# )
+@retry(
+    stop=stop_after_attempt(5),
+    wait=wait_fixed(15),
+    retry=retry_if_exception_type(FirecrawlError)
+)
 async def main(limit:int):
     for source in config["source"]:
         logger.info(f"Обработка источника: {source}")
@@ -65,7 +65,8 @@ async def main(limit:int):
             filtered_links_from_db = await filter_loaded_in_db_urls(
                 db_handler, filtered_links_from_pages
             )
-            data = fetch_data_from_filtered_urls(filtered_links_from_db[:limit])
+            data = fetch_data_from_filtered_urls(filtered_links_from_db[:limit],
+                                                 source=source)
             extracted_data = await get_all_ExtractedData_and_save_to_db(
                 data, datetime.now(), db_handler
             )
@@ -73,11 +74,13 @@ async def main(limit:int):
                 f"Обработаны следующие документы: {[doc.url for doc in extracted_data]}"
             )
             # raise FirecrawlError("тест retry")
-        except FirecrawlError as e:
-            logger.error(f"Ошибка скрапинга сайта {source}: {e}")
-            continue
+        # except FirecrawlError as e:
+        #     logger.error(f"Ошибка скрапинга сайта {source}: {e}")
+        #     continue
         except (KeyError, AttributeError) as e:
             logger.error(f"Ошибка в конфигурации источника {source}: {e}")
+        except Exception as e:
+            logger.error(f"Ошибка скачивания данных с источника {source}: {e}")
 
 
 if __name__ == "__main__":
