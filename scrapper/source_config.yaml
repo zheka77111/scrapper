@@ -48,6 +48,13 @@ source:
     config:
       stop_urls:
       - https://openai.com/ru-RU/news/research/
+      - https://openai.com/news/security/
+      - https://openai.com/news/rss.xml
+      - https://openai.com/ru-RU/news/
+      - https://openai.com/ru-RU/research/index/
+      - https://openai.com/news/safety-alignment/
+      - https://openai.com/ru-RU/news/global-affairs/
+
       excluded:
       - product-releases
       - '#'
