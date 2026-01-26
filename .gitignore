@@ -54,4 +54,7 @@ apps/python-sdk/.venv/
 /apps/go-html-to-md-service/.gomodcache/
 target/
 
+
 postgres_data/*
+*.ts
+*.js

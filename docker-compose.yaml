@@ -168,15 +168,19 @@ services:
   scraper:
     build: scrapper/
     restart: always
+    entrypoint: ["./cron_init.sh"]
+
     environment:
       - TZ=Europe/Moscow
       - LIMIT_SOURCES=50
+      - CRON_SCHEDULE=04 */1 * * *
       # - config_file=source_config.yaml
       # /app/.venv/bin/python app.py
     volumes:
     - ./scrapper/source_config.yaml:/app/source_config.yaml
     depends_on:
       - api
+
 
 networks:
   backend:
