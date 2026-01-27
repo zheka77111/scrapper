@@ -181,6 +181,23 @@ services:
     depends_on:
       - api
 
+  api_news:       # НОВЫЙ FastAPI сервис
+    build:
+      context: scrapper/
+      dockerfile: Dockerfile_api
+
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL="postgresql+asyncpg://user:your_password@host.docker.internal:5432/postgres"
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=${POSTGRES_DB:-postgres}
+    # volumes:
+    #   - .:/app  # для разработки
+  
+    
+
 
 networks:
   backend:

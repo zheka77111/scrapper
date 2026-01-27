@@ -1,0 +1,6 @@
+fastapi[standard]>=0.115.0
+pydantic>=2.7.0,<3.0.0
+sqlalchemy>=2.0.45
+trafilatura>=2.0.0
+alembic==1.7.6
+uvicorn==0.16.0

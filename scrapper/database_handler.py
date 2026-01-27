@@ -196,11 +196,11 @@ class DatabaseHandler:
                         saved_count += 1
                     except IntegrityError:
                         skipped_count += 1
-                        logging.info(f"Skipped duplicate: {data.url}")
+
                         # НЕ вызываем rollback() - session.begin() сам управляет транзакцией
                         continue
 
-                logging.info(f"Saved {saved_count}, skipped {skipped_count}")
+
 
 
 # ============================================================================
