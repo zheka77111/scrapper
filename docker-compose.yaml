@@ -109,6 +109,7 @@ services:
     cpus: 4.0
     mem_limit: 8G
     memswap_limit: 8G
+    
 
   redis:
     # NOTE: If you want to use Valkey (open source) instead of Redis (source available),
@@ -180,6 +181,8 @@ services:
     - ./scrapper/source_config.yaml:/app/source_config.yaml
     depends_on:
       - api
+    networks:
+      - backend
 
   api_news:       # НОВЫЙ FastAPI сервис
     build:

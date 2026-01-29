@@ -189,10 +189,12 @@ source:
       - futurenow
       excluded:
       - comments
+      - account
+      - register
       included:
-      - news
+      - /news/
       positive_patterns:
-      - https://habr.com/[^\s<>\"\']*/news/\d{5,7}
+      - https://habr.com/[^\s<>\"\']*/|articles|news|posts/\d{5,7}
       categories:
       - posts
       - news
@@ -217,10 +219,10 @@ source:
         "Referer": "https://habr.com/ru/feed/"
 
 firecrawl:
-  api: "http://host.docker.internal:3002/v2/"
+  api: "http://api:3002/v2/"
   # api: "http://localhost:3002/v2/"
   api-key: "zheka77111"
 gigachat-key: "ODE4ZmY5M2ItN2Y2NC00ODIxLTkzZjMtMGY4MjIwOGNiYmYwOjg5ZWQwMTk5LWNjZDUtNGI2Ni1hODMyLTBhMzRiYjkzNTgyMg=="
-DATABASE_URL: "postgresql+asyncpg://postgres:postgres@host.docker.internal:5432/postgres"
+DATABASE_URL: "postgresql+asyncpg://postgres:postgres@nuq-postgres:5432/postgres"
 # DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres"
 logger_level: "INFO"
