@@ -140,3 +140,37 @@ uv run app.py
 Соберите [Dockerfile](Dockerfile) через `docker build . -t scraper`. Далее поднимите [docker-compose.yaml](docker-compose.yaml) командой `docker-compose up`.
 Строка ниже в `Dockerfile` настраивает период запуска краулера. Например: 26 14 * * * - запуск каждый день в 14:26.
 RUN echo "26 14 * * * cd /app && /app/.venv/bin/python app.py > /proc/1/fd/1 2>/proc/1/fd/2" | crontab -
+
+## API Endpoints
+
+The `api.py` file provides the following endpoints to access the collected news data:
+
+### Get Last News
+
+-   **Endpoint:** `/news/last`
+-   **Method:** `GET`
+-   **Description:** Fetches the most recent news articles from the last 24 hours.
+-   **Parameters:**
+    -   `limit` (optional): Limits the number of news articles returned. Defaults to `100`.
+
+**Example:**
+
+```bash
+curl "http://localhost:8000/news/last?limit=10"
+```
+
+### Get News From Date Range
+
+-   **Endpoint:** `/news/from_date`
+-   **Method:** `GET`
+-   **Description:** Fetches news articles within a specified date range.
+-   **Parameters:**
+    -   `news_from`: The start date in `dd.mm.yyyy` format.
+    -   `news_to`: The end date in `dd.mm.yyyy` format.
+    -   `limit` (optional): Limits the number of news articles returned. Defaults to `100`.
+
+**Example:**
+
+```bash
+curl "http://localhost:8000/news/from_date?news_from=01.01.2024&news_to=31.01.2024&limit=50"
+```
