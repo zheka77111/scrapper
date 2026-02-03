@@ -54,15 +54,25 @@ async def get_news(limit: int = 100, db: AsyncSession = Depends(get_db)) -> list
 async def get_news_from_date(
     news_from: str, 
     news_to: str, 
+    host: str = '',
     limit: int = 100,
     db: AsyncSession = Depends(get_db)
-) -> list[datetime]:
+) -> list[ExtractedData]:
     from_date = datetime.strptime(news_from, "%d.%m.%Y")
     to_date = datetime.strptime(news_to, "%d.%m.%Y")
-    stmt = select(ExtractedDataDB.published_date).where(
+
+    conditions = [
         ExtractedDataDB.published_date >= from_date,
         ExtractedDataDB.published_date <= to_date
-    ).order_by(ExtractedDataDB.published_date.desc()).limit(limit)
+    ]
+    
+    # Добавляем фильтрацию по хосту если указан
+    if host !='':
+        conditions.append(ExtractedDataDB.url.like(f'%{host}%'))
+    
+    stmt = select(ExtractedDataDB).where(*conditions).order_by(
+        ExtractedDataDB.published_date.desc()
+    ).limit(limit)
     
     result = await db.execute(stmt)
     return result.scalars().all()

@@ -584,7 +584,7 @@ def filter_crawled_job(
     ) if stop_urls != [] else None
     res = (
         _filter_include_patterns(include_patterns, res)
-        if include_patterns != []
+        if include_patterns != [] or include_patterns is not None
         else res
     )
     logger.debug(
@@ -592,7 +592,7 @@ def filter_crawled_job(
     ) if include_patterns != [] else None
     res = (
         _filter_exclude_patterns(exclude_patterns, res)
-        if exclude_patterns != []
+        if exclude_patterns != [] or exclude_patterns is not None
         else res
     )
     logger.debug(
@@ -601,7 +601,7 @@ def filter_crawled_job(
 
     res = (
         _filter_positive_pattern(positive_patterns, res)
-        if positive_patterns != []
+        if positive_patterns != [] or positive_patterns is not None
         else res
     )
     logger.debug(
@@ -610,7 +610,7 @@ def filter_crawled_job(
 
     res = (
         _filter_negative_pattern(negative_patterns, res)
-        if negative_patterns != []
+        if negative_patterns != [] or negative_patterns is not None
         else res
     )
     logger.debug(
