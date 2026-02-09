@@ -25,7 +25,7 @@ if os.environ.get('HOMEBREW_CELLAR'):
 else:
     db_handler = DatabaseHandler(config['DATABASE_URL'])
 
-print(config['DATABASE_URL'])
+# print(config['DATABASE_URL'])
 app = FastAPI()
 
 
@@ -47,7 +47,9 @@ async def get_news(limit: int = 100, db: AsyncSession = Depends(get_db)) -> list
     one_day_ago = datetime.now() - timedelta(days=1)
     stmt = select(ExtractedDataDB).where(ExtractedDataDB.extracted_at > one_day_ago).order_by(ExtractedDataDB.id.desc()).limit(limit)
     result = await db.execute(stmt)  # await для async
-    return result.scalars().all()
+    db_items = result.scalars().all()
+    
+    return [ExtractedData.model_validate(item) for item in db_items]
 
 
 @app.get("/news/from_date") 
@@ -75,7 +77,10 @@ async def get_news_from_date(
     ).limit(limit)
     
     result = await db.execute(stmt)
-    return result.scalars().all()
+    db_items = result.scalars().all()
+    
+    return [ExtractedData.model_validate(item) for item in db_items]
+
 
 
 
