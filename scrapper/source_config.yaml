@@ -1,6 +1,7 @@
 source:
 # hello
   fstek:
+    owner: umk
     name: fstek
     directory_urls:
     - https://fstec.ru/dokumenty/vse-dokumenty/prikazy
@@ -115,12 +116,12 @@ source:
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
         "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"
         "Accept-Encoding": "gzip, deflate, br"
-  deeplearning:
-    name: deeplearning
-    directory_urls:
-    - https://www.deeplearning.ai/the-batch/
-    icon: 📚
-    config:
+  # deeplearning:
+  #   name: deeplearning
+  #   directory_urls:
+  #   - https://www.deeplearning.ai/the-batch/
+  #   icon: 📚
+  #   config:
   anthropic:
     name: anthropic
     host: www.anthropic.com
@@ -251,18 +252,17 @@ source:
         "Accept-Encoding": "gzip, deflate, br"
         "Referer": "https://habr.com/ru/feed/"
 
-# firecrawl:
-#   api: "http://api:3002/v2/"
-#   # api: "http://localhost:3002/v2/"
-#   api-key: "zheka77111"
-# gigachat-key: "ODE4ZmY5M2ItN2Y2NC00ODIxLTkzZjMtMGY4MjIwOGNiYmYwOjg5ZWQwMTk5LWNjZDUtNGI2Ni1hODMyLTBhMzRiYjkzNTgyMg=="
-# DATABASE_URL: "postgresql+asyncpg://postgres:postgres@nuq-postgres:5432/postgres"
-# logger_level: "INFO"
 firecrawl:
-  # api: "http://host.docker.internal:3002/v2/"
-  api: "http://localhost:3002/v2/"
+  api: "http://api:3002/v2/"
   api-key: "zheka77111"
 gigachat-key: "ODE4ZmY5M2ItN2Y2NC00ODIxLTkzZjMtMGY4MjIwOGNiYmYwOjg5ZWQwMTk5LWNjZDUtNGI2Ni1hODMyLTBhMzRiYjkzNTgyMg=="
-# DATABASE_URL: "postgresql+asyncpg://postgres:postgres@host.docker.internal:5432/postgres"
-DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres"
+DATABASE_URL: "postgresql+asyncpg://postgres:postgres@nuq-postgres:5432/postgres"
 logger_level: "INFO"
+# firecrawl:
+#   # api: "http://host.docker.internal:3002/v2/"
+#   api: "http://localhost:3002/v2/"
+#   api-key: "zheka77111"
+# gigachat-key: "ODE4ZmY5M2ItN2Y2NC00ODIxLTkzZjMtMGY4MjIwOGNiYmYwOjg5ZWQwMTk5LWNjZDUtNGI2Ni1hODMyLTBhMzRiYjkzNTgyMg=="
+# # DATABASE_URL: "postgresql+asyncpg://postgres:postgres@host.docker.internal:5432/postgres"
+# DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres"
+# logger_level: "INFO"

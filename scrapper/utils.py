@@ -197,9 +197,9 @@ def get_flat_list(array: list[list]):
     return flat_list
 
 
-def fetch_urls_from_directory_url(source: str, firecrawl) -> list[str]:
+def fetch_urls_from_directory_url(source: str) -> list[str]:
     SOURCES = list(config["source"].keys())
-    logger.error(f"SOURCES: {SOURCES}")
+    # logger.error(f"SOURCES: {SOURCES}")
     if source not in SOURCES:
         logger.error(
             f"Источник {source} отсутствует в списке источников на парсинг."
@@ -256,6 +256,7 @@ async def filter_loaded_in_db_urls(
 def fetch_data_from_filtered_urls(urls: list[str],
                                   source: str) -> list[Document]:
     SOURCES = list(config["source"].keys())
+    # print(SOURCES)
     if source not in SOURCES:
         logger.error(
             f"Источник {source} отсутствует в списке источников на парсинг."
@@ -812,6 +813,7 @@ async def get_all_ExtractedData_and_save_to_db(
     filtered_job: list[Document],
     expires_at: datetime,
     db_handler: DatabaseHandler,
+    owner: str
 ):
     extracted_data_list: list[ExtractedData] = []
     non_extracted_data_list: list[Document] = []
@@ -823,7 +825,7 @@ async def get_all_ExtractedData_and_save_to_db(
             non_extracted_data_list.append(doc)
             logger.error(f"Ошибка извлечения данных: {e}")
         try:
-            await db_handler.save_extracted_data(extracted_doc)
+            await db_handler.save_extracted_data(extracted_doc, owner)
             logger.info(f"{extracted_doc.url} загружен в базу данных.")
         except Exception as e:
             logger.error(f"Ошибка записи в базу данных: {e}")
