@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timedelta, timedelta
+from datetime import datetime, timedelta, timedelta, timezone
 import os
 from urllib.parse import urlparse
 import os
@@ -10,13 +10,30 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import select
 from dateparser import parse
 from models import ExtractedData
-
+from pydantic import BaseModel
 from providers import config, db_handler
 from database_handler import ExtractedDataDB, DatabaseHandler
+from fastapi_rss import (
+    RSSFeed, RSSResponse, Item, Category, CategoryAttrs,
+)
 
-# from fastapi_rss import (
-#     RSSFeed, RSSResponse, Item, Category, CategoryAttrs,
-# )
+class RSSNews(BaseModel):
+    title:str
+    url:str
+    description:str
+    content: str
+    category: list[str]
+
+def validate_extracted_to_rss(extracted_data: ExtractedData) -> RSSNews:
+    return RSSNews(
+        title=extracted_data.title or "",
+        url=extracted_data.url,
+        description=extracted_data.description or "",
+        content=str(extracted_data.content)[:300] or "",
+        category = extracted_data.category if extracted_data.category is not None else ["No category"]
+    )
+
+
 
 if os.environ.get('HOMEBREW_CELLAR'):
     DATABASE_URL= "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres"
@@ -82,3 +99,37 @@ async def get_news_from_date(
     return [ExtractedData.model_validate(item) for item in db_items]
 
 
+@app.get('/rss')
+async def root(owner: str, 
+               limit: int = 50,
+               db: AsyncSession = Depends(get_db)):
+    if owner != 'aics':
+        stmt = select(ExtractedDataDB).where(ExtractedDataDB.owner == owner).order_by(ExtractedDataDB.id.desc()).limit(limit)
+        result = await db.execute(stmt)
+        db_items = result.scalars().all()
+    
+        items = [Item(
+            title=item.title or "",
+            link=item.url,
+            description=str(item.content)[:500]+ "..." if item.content else ""
+
+        ) for item in db_items]
+        
+        feed_data = {
+            'title': f'News Feed for {owner.upper()}',
+            'link': 'http://localhost:8080/rss',
+            'description': 'Latest news feed',
+            'last_build_date': datetime.now(),
+            'item': items
+        }
+        
+        feed = RSSFeed(**feed_data)
+        return RSSResponse(feed)
+    else:
+        return {'error': 'wrong owner'}
+
+
+if __name__ == '__main__':
+    import uvicorn
+
+    uvicorn.run('api:app', host='127.0.0.1', port=8080, log_level='info')
