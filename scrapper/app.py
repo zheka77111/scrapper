@@ -68,7 +68,9 @@ async def main(limit:int):
             data = fetch_data_from_filtered_urls(filtered_links_from_db[:limit],
                                                  source=source)
             extracted_data = await get_all_ExtractedData_and_save_to_db(
-                data, datetime.now(), db_handler
+                data, datetime.now(), 
+                db_handler,
+                owner=config['source'][source].get('owner', 'aics') # Если нет владельца, то значит владелец - aics
             )
             logger.info(
                 f"Обработаны следующие документы: {[doc.url for doc in extracted_data]}"

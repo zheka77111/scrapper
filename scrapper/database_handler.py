@@ -40,6 +40,7 @@ from models import ExtractedData
 #     extracted_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
 #     confidence FLOAT,
 #     extraction_method VARCHAR(50),
+#     owner VARCHAR(10),
 #     category JSONB,
 #     tags JSONB,
 #     extraction_time_ms FLOAT,
@@ -74,6 +75,7 @@ class ExtractedDataDB(Base):
         DateTime(timezone=True),  # либо default=func.now()
         nullable=False,
     )
+    owner = Column(String(10))
     q_metric = Column(Integer)
     confidence = Column(Float)
     extraction_method = Column(String(50))
@@ -114,7 +116,7 @@ class DatabaseHandler:
         async with self.engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
-    async def save_extracted_data(self, data: ExtractedData):
+    async def save_extracted_data(self, data: ExtractedData, owner: str):
         """Saves a single ExtractedData object to the database."""
         async with self.async_session_factory() as session:
             db_object = ExtractedDataDB(
@@ -132,6 +134,7 @@ class DatabaseHandler:
                 category=json.loads(
                     json.dumps(data.category, ensure_ascii=False)
                 ),
+                owner=owner,
                 q_metric=data.q_metric,
                 extraction_time_ms=data.extraction_time_ms,
             )

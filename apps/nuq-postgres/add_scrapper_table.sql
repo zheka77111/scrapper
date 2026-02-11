@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS extracted_data (
     category JSONB,
     tags JSONB,
     extraction_time_ms FLOAT,
-    q_metric INT
+    q_metric INT,
+    owner VARCHAR(10) DEFAULT 'aics'
 );
 
 -- Индексы для производительности

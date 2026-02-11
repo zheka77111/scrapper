@@ -44,7 +44,7 @@ class NewsLink(BaseModel):
 
 class ExtractedData(BaseModel):
     """Универсальная схема извлеченных данных"""
-
+    model_config = {"from_attributes": True}
     url: str = Field(..., description="Исходный URL")
     # url_to_search: HttpUrl = Field(..., description="URL для поиска нужных данных")
     title: str | None = Field(default=None, description="Заголовок/название")

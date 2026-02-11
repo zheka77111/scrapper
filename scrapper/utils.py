@@ -32,7 +32,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from trafilatura import html2txt
 
-SOURCES = list(config["source"].keys())
+
 
 
 class UniversalExtractor:
@@ -198,11 +198,13 @@ def get_flat_list(array: list[list]):
 
 
 def fetch_urls_from_directory_url(source: str) -> list[str]:
+    SOURCES = list(config["source"].keys())
+    # logger.error(f"SOURCES: {SOURCES}")
     if source not in SOURCES:
         logger.error(
             f"Источник {source} отсутствует в списке источников на парсинг."
         )
-        raise ValueError()
+        raise ValueError(f"Источник {source} отсутствует в списке источников на парсинг.")
     result = []
     urls = config["source"][source]["directory_urls"]
     headers = config['source'][source]['config'].get("headers", {})
@@ -253,6 +255,8 @@ async def filter_loaded_in_db_urls(
 
 def fetch_data_from_filtered_urls(urls: list[str],
                                   source: str) -> list[Document]:
+    SOURCES = list(config["source"].keys())
+    # print(SOURCES)
     if source not in SOURCES:
         logger.error(
             f"Источник {source} отсутствует в списке источников на парсинг."
@@ -577,14 +581,14 @@ def filter_crawled_job(
     "Filter all excluded links from config"
     logger.debug(f"Links before filtering: {len(jobs)!r}")
     res = _filter_host(host, jobs)
-    logger.debug(f"Links after _filter_host: {len(res)!r}")
-    res = _filter_stop_urls(stop_urls, res) if stop_urls != [] else res
+    logger.debug(f"Links after _filter_host: {len(res)!r}") 
+    res = _filter_stop_urls(stop_urls, res) if stop_urls != [] and stop_urls is not None else res
     logger.debug(
         f"Links after stop_urls: {len(res)!r}"
     ) if stop_urls != [] else None
     res = (
         _filter_include_patterns(include_patterns, res)
-        if include_patterns != [] or include_patterns is not None
+        if include_patterns != [] and include_patterns is not None
         else res
     )
     logger.debug(
@@ -592,7 +596,7 @@ def filter_crawled_job(
     ) if include_patterns != [] else None
     res = (
         _filter_exclude_patterns(exclude_patterns, res)
-        if exclude_patterns != [] or exclude_patterns is not None
+        if exclude_patterns != [] and exclude_patterns is not None
         else res
     )
     logger.debug(
@@ -601,7 +605,7 @@ def filter_crawled_job(
 
     res = (
         _filter_positive_pattern(positive_patterns, res)
-        if positive_patterns != [] or positive_patterns is not None
+        if positive_patterns != [] and positive_patterns is not None
         else res
     )
     logger.debug(
@@ -610,7 +614,7 @@ def filter_crawled_job(
 
     res = (
         _filter_negative_pattern(negative_patterns, res)
-        if negative_patterns != [] or negative_patterns is not None
+        if negative_patterns != [] and negative_patterns is not None
         else res
     )
     logger.debug(
@@ -809,6 +813,7 @@ async def get_all_ExtractedData_and_save_to_db(
     filtered_job: list[Document],
     expires_at: datetime,
     db_handler: DatabaseHandler,
+    owner: str
 ):
     extracted_data_list: list[ExtractedData] = []
     non_extracted_data_list: list[Document] = []
@@ -820,7 +825,7 @@ async def get_all_ExtractedData_and_save_to_db(
             non_extracted_data_list.append(doc)
             logger.error(f"Ошибка извлечения данных: {e}")
         try:
-            await db_handler.save_extracted_data(extracted_doc)
+            await db_handler.save_extracted_data(extracted_doc, owner)
             logger.info(f"{extracted_doc.url} загружен в базу данных.")
         except Exception as e:
             logger.error(f"Ошибка записи в базу данных: {e}")
