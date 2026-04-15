@@ -35,12 +35,12 @@ from models import (Tags,
 
 # with open('source_config.yaml', 'r', encoding='utf-8') as f:
 #     config = yaml.safe_load(f)
-
+load_dotenv()
 
 with open('source_config.yaml', 'r', encoding='utf-8') as f:
     config = yaml.safe_load(f)
 
-key = config['gigachat-key']
+key = os.environ.get('GIGACHAT_API_KEY')
 DATABASE_URL = config['DATABASE_URL']
 
 

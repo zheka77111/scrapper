@@ -25,5 +25,5 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 # Копируем код
 COPY .env api.py database_handler.py models.py utils.py logger.py providers.py source_config.yaml README.md cron_init.sh ./ 
-
+COPY ./static ./static
 CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]

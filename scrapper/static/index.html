@@ -1,0 +1,303 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Filter UI</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Фильтрация URL</h1>
+
+    <form id="filterForm" class="card">
+      <label>
+        Direct URL
+        <input
+          type="url"
+          id="direct_url"
+          name="direct_url"
+          placeholder="https://example.com/directory/"
+          required
+        />
+      </label>
+
+      <div class="grid">
+        <label>
+          include_patterns
+          <textarea id="include_patterns" rows="6" placeholder="/docs&#10;/blog"></textarea>
+        </label>
+
+        <label>
+          exclude_patterns
+          <textarea id="exclude_patterns" rows="6" placeholder="#&#10;login"></textarea>
+        </label>
+
+        <label>
+          positive_patterns
+          <textarea id="positive_patterns" rows="6" placeholder="^https://example\\.com/.*$"></textarea>
+        </label>
+
+        <label>
+          negative_patterns
+          <textarea id="negative_patterns" rows="6" placeholder="^.*\\?.*$"></textarea>
+        </label>
+
+        <label>
+          stop_urls
+          <textarea id="stop_urls" rows="6" placeholder="https://example.com/private"></textarea>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Запустить</button>
+        <button type="button" id="generateReportBtn">Сгенерировать конфиг</button>
+      </div>
+
+    </form>
+
+    <section id="status" class="status"></section>
+
+    <section id="summary" class="card hidden"></section>
+
+    <section id="results" class="results"></section>
+
+    <section id="reportBlock" class="card hidden">
+      <div class="report-header">
+        <h2>Сгенерированная конфигурация</h2>
+        <button type="button" id="copyReportBtn">Копировать</button>
+      </div>
+      <pre id="reportOutput"></pre>
+      </section>
+
+    
+  </main>
+
+
+  
+
+
+
+  <script>
+    const form = document.getElementById("filterForm");
+    const statusEl = document.getElementById("status");
+    const summaryEl = document.getElementById("summary");
+    const resultsEl = document.getElementById("results");
+
+    function linesToList(value) {
+      return value
+        .split("\n")
+        .map(x => x.trim())
+        .filter(Boolean);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderList(title, items) {
+      const list = items.length
+        ? `<ol>${items.map(x => `<li><a href="${escapeHtml(x)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x)}</a></li>`).join("")}</ol>`
+        : `<p class="muted">Нет результатов</p>`;
+
+      return `
+        <section class="card">
+          <h3>${escapeHtml(title)} <span class="count">${items.length}</span></h3>
+          ${list}
+        </section>
+      `;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.textContent = "Загрузка...";
+      summaryEl.classList.add("hidden");
+      resultsEl.innerHTML = "";
+
+      const payload = {
+        direct_url: document.getElementById("direct_url").value.trim(),
+        include_patterns: linesToList(document.getElementById("include_patterns").value),
+        exclude_patterns: linesToList(document.getElementById("exclude_patterns").value),
+        positive_patterns: linesToList(document.getElementById("positive_patterns").value),
+        negative_patterns: linesToList(document.getElementById("negative_patterns").value),
+        stop_urls: linesToList(document.getElementById("stop_urls").value),
+      };
+
+      try {
+        const response = await fetch("/api/filter", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        statusEl.textContent = `Готово. Host: ${data.host}`;
+
+        summaryEl.classList.remove("hidden");
+        summaryEl.innerHTML = `
+          <h2>Сводка</h2>
+          <ul>
+            <li>Исходных URL: ${data.counts.raw}</li>
+            <li>После _filter_host: ${data.counts.host_filtered}</li>
+            <li>После _filter_stop_urls: ${data.counts.stop_filtered}</li>
+            <li>После _filter_exclude_patterns: ${data.counts.exclude_filtered}</li>
+            <li>После _filter_include_patterns: ${data.counts.include_filtered}</li>
+            <li>После _filter_positive_pattern: ${data.counts.positive_filtered}</li>
+            <li>После _filter_negative_pattern: ${data.counts.negative_filtered}</li>
+            <li>Последовательная фильтрация всех шагов: ${data.counts.sequential}</li>
+          </ul>
+        `;
+
+        resultsEl.innerHTML = [
+          renderList("raw", data.results.raw),
+          renderList("host_filtered", data.results.host_filtered),
+          renderList("stop_filtered", data.results.stop_filtered),
+          renderList("exclude_filtered", data.results.exclude_filtered),
+          renderList("include_filtered", data.results.include_filtered),
+          renderList("positive_filtered", data.results.positive_filtered),
+          renderList("negative_filtered", data.results.negative_filtered),
+          renderList("sequential", data.results.sequential),
+        ].join("");
+      } catch (err) {
+        statusEl.textContent = "Ошибка";
+        resultsEl.innerHTML = `
+          <section class="card error">
+            <h3>Не удалось получить результат</h3>
+            <pre>${escapeHtml(String(err))}</pre>
+          </section>
+        `;
+      }
+    });
+
+  const generateReportBtn = document.getElementById("generateReportBtn");
+  const reportBlock = document.getElementById("reportBlock");
+  const reportOutput = document.getElementById("reportOutput");
+  const copyReportBtn = document.getElementById("copyReportBtn");
+
+
+  function yamlList(items, indent = 6) {
+    const pad = " ".repeat(indent);
+    if (!items.length) return `${pad}[]`;
+    return items.map(item => `${pad}- ${item}`).join("\n");
+  }
+
+  function getSiteKey(urlString) {
+    try {
+      const url = new URL(urlString);
+      return url.origin;
+    } catch {
+      return urlString.trim();
+    }
+  }
+
+  function getSiteName(urlString) {
+    try {
+      const url = new URL(urlString);
+      let host = url.hostname.toLowerCase();
+
+      host = host.replace(/^www\./, "");
+      host = host.replace(/\.(com|org|net|gov|edu|int|eu|ru|io|ai)$/i, "");
+
+      const parts = host.split(".").filter(Boolean);
+      return parts[parts.length - 1] || host;
+    } catch {
+      return urlString
+        .replace(/^https?:\/\//, "")
+        .replace(/^www\./, "")
+        .replace(/\/$/, "")
+        .split("/")[0]
+        .replace(/\.(com|org|net|gov|edu|int|eu|ru|io|ai)$/i, "")
+        .split(".")
+        .pop() || "site";
+    }
+  }
+
+  function indentBlock(text, spaces) {
+    const pad = " ".repeat(spaces);
+    return text
+      .split("\n")
+      .map(line => pad + line)
+      .join("\n");
+  }
+
+  function buildYamlConfig() {
+    const directUrl = document.getElementById("direct_url").value.trim();
+    const stopUrls = linesToList(document.getElementById("stop_urls").value);
+    const excluded = linesToList(document.getElementById("exclude_patterns").value);
+    const included = linesToList(document.getElementById("include_patterns").value);
+    const positivePatterns = linesToList(document.getElementById("positive_patterns").value);
+    const negativePatterns = linesToList(document.getElementById("negative_patterns").value);
+
+    const site = getSiteKey(directUrl);
+    const siteName = getSiteName(directUrl);
+
+    return `${site}:
+  owner: aics
+  name: ${siteName}
+  directory_urls:
+    - ${site}
+  config:
+    stop_urls:
+${yamlList(stopUrls, 6)}
+    excluded:
+${yamlList(excluded, 6)}
+    included:
+${yamlList(included, 6)}
+    positive_patterns:
+${yamlList(positivePatterns, 6)}
+    negative_patterns:
+${yamlList(negativePatterns, 6)}
+    scraper_config:
+      max_age: 0
+      parsers: []
+      proxy: null
+      fast_mode: True
+      timeout: 8000
+      block_ads: False
+      only_main_content: False
+      formats:
+        - html
+        - links
+      store_in_cache: True
+    headers:
+      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36"
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+      "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"
+      "Accept-Encoding": "gzip, deflate, br"`;
+  }
+
+  generateReportBtn.addEventListener("click", () => {
+    const yaml = buildYamlConfig();
+    reportOutput.textContent = yaml;
+    reportBlock.classList.remove("hidden");
+  });
+
+  copyReportBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(reportOutput.textContent);
+      copyReportBtn.textContent = "Скопировано";
+      setTimeout(() => {
+        copyReportBtn.textContent = "Копировать";
+      }, 1500);
+    } catch (e) {
+      console.error(e);
+    }
+  });
+
+  </script>
+</body>
+</html>

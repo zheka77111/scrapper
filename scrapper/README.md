@@ -174,3 +174,5 @@ curl "http://localhost:8000/news/last?limit=10"
 ```bash
 curl "http://localhost:8000/news/from_date?news_from=01.01.2024&news_to=31.01.2024&limit=50"
 ```
+
+Не забудьте сделать права на чтение и запись для папки postgres_data через chmod. (sudo chown dnsmasq:root postgres_data/ - это если надо постась владельца.)

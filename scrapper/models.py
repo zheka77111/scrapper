@@ -130,3 +130,20 @@ class ExtractedData(BaseModel):
         else:
             dt = dt.astimezone(timezone.utc)
         return dt
+
+class DocumentMetadata(BaseModel):
+    url: str
+
+class Document(BaseModel):
+    metadata: DocumentMetadata
+    page_content: str | None = None
+
+
+
+class FilterRequest(BaseModel):
+    direct_url: str
+    include_patterns: list[str] = Field(default_factory=list)
+    exclude_patterns: list[str] = Field(default_factory=list)
+    positive_patterns: list[str] = Field(default_factory=list)
+    negative_patterns: list[str] = Field(default_factory=list)
+    stop_urls: list[str] = Field(default_factory=list)

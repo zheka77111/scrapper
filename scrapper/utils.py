@@ -82,7 +82,7 @@ class UniversalExtractor:
         response = [link.split(",") for link in response]
         return response
 
-    async def extract_text_first(
+    async def extract_text_with_llm(
         self, html: str, url: str
     ) -> tuple[ExtractedData, float] | tuple[None, float]:
         """
@@ -198,17 +198,33 @@ def get_flat_list(array: list[list]):
 
 
 def fetch_urls_from_directory_url(source: str) -> list[str]:
-    SOURCES = list(config["source"].keys())
-    # logger.error(f"SOURCES: {SOURCES}")
-    if source not in SOURCES:
-        logger.error(
-            f"Источник {source} отсутствует в списке источников на парсинг."
-        )
-        raise ValueError(f"Источник {source} отсутствует в списке источников на парсинг.")
+ 
     result = []
     urls = config["source"][source]["directory_urls"]
     headers = config['source'][source]['config'].get("headers", {})
     kwargs = config['source'][source]['config'].get("scraper_config", {})
+    kwargs['formats'] = ['links']
+    kwargs['headers'] = headers
+    logger.debug(f"параметры: {kwargs}")
+    # logger.debug(f"{urls = }")
+    if not isinstance(urls, list):
+        urls = [urls]
+    for url in urls:
+        
+        result.append(
+            firecrawl.scrape(
+                url=url,
+                **kwargs,
+            )
+        )
+    return get_flat_list([job.links for job in result])
+
+def fetch_urls_from_directory_url_demo(source: str) -> list[str]:
+ 
+    result = []
+    urls = source
+    headers = config['source']['huggingface']['config'].get("headers", {})
+    kwargs = config['source']['huggingface']['config'].get("scraper_config", {})
     kwargs['formats'] = ['links']
     kwargs['headers'] = headers
     logger.debug(f"параметры: {kwargs}")
@@ -424,21 +440,10 @@ def clean_html(html: str) -> str:
 
 
 def _filter_host(host: str, res: list[Document] | list[str]) -> list:
-    return list(
-        filter(
-            lambda x: (
-                x
-                if host
-                == urlparse(
-                    str(cast(DocumentMetadata, x.metadata).url)
-                ).hostname
-                else None
-            )
-            if isinstance(x, Document)
-            else (x if host == urlparse(str(x)).hostname else None),
-            res,
-        )
-    )
+    return [
+    x for x in res
+    if (urlparse(str(x)).hostname or "").removeprefix("www.") == host.removeprefix("www.")
+]
 
 
 def _filter_stop_urls(stop_urls, res: list[Document] | list[str]):
@@ -567,6 +572,15 @@ def _filter_negative_pattern(
             res,
         )
     )
+
+def normalize_multiline_list(items: list[str]) -> list[str]:
+    result: list[str] = []
+    for item in items:
+        for part in item.splitlines():
+            part = part.strip()
+            if part:
+                result.append(part)
+    return result
 
 
 def filter_crawled_job(
@@ -707,7 +721,7 @@ async def extract_data(doc: Document, extracted_time: datetime):
         )
 
     try:
-        data, confidence = await extractor.extract_text_first(
+        data, confidence = await extractor.extract_text_with_llm(
             all_content, str(doc.metadata.url)
         )
         logger.debug(f"{data = }")
@@ -739,7 +753,7 @@ async def extract_data(doc: Document, extracted_time: datetime):
     return data
 
 
-async def fast_extract_data(doc: Document):
+async def fast_extract_data(doc: Document, llm_parse:bool = False):
     extractor = UniversalExtractor(model, text_classificator, links_finder)
     try:
         # print(doc)
@@ -747,16 +761,13 @@ async def fast_extract_data(doc: Document):
         # print(html2txt_content)
         content = ExtractedData.get_md_from_html(doc.html)
         # print(content)
-        all_content = "\n".join([html2txt_content, str(content)])
-    except:
-        raise NotExtractTrafilturaError(
-            f"Ошибка в парсинге html страницы {doc.metadata.url}."
-        )
-
-    try:
-        data, confidence = await extractor.extract_text_first(
+        # all_content = "\n".join([html2txt_content, str(content)])
+        if llm_parse:
+            data, confidence = await extractor.extract_text_with_llm(
             html2txt_content, str(doc.metadata.url)
         )
+        else:
+            data = await extract_data_without_llm(doc, str(content))
         data = ExtractedData(url=str(cast(DocumentMetadata, doc.metadata).url))
         data.title = cast(DocumentMetadata, doc.metadata).title
         data.description = cast(DocumentMetadata, doc.metadata).description
@@ -768,15 +779,15 @@ async def fast_extract_data(doc: Document):
 
         logger.debug(f"{data = }")
     except:
-        return extract_data_without_llm(doc, str(content))
+          
 
-        # raise NoneExtractTrafilturaError("Результат парсинга html - пустая строка! {doc.metadata.url}")
+        raise ValueError("Результат парсинга html - пустая строка! {doc.metadata.url}")
 
     if data is None:
         raise ValueError(
             f"Ошибка экстаркции текстовых данных: {doc.metadata.url}"
         )
-    data.confidence = confidence
+    data.confidence = 0.8 if not llm_parse else confidence
     # удаляю метаданные из контента
     data.content = (
         content[str(content).find("---\n", 10) + 4 :] if content else None
@@ -825,8 +836,10 @@ async def get_all_ExtractedData_and_save_to_db(
             non_extracted_data_list.append(doc)
             logger.error(f"Ошибка извлечения данных: {e}")
         try:
-            await db_handler.save_extracted_data(extracted_doc, owner)
+            if extracted_doc.content is not None:
+                await db_handler.save_extracted_data(extracted_doc, owner) 
             logger.info(f"{extracted_doc.url} загружен в базу данных.")
         except Exception as e:
             logger.error(f"Ошибка записи в базу данных: {e}")
+    logger.debug(f"Не загружены: {non_extracted_data_list =}")
     return extracted_data_list
